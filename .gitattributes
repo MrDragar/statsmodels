@@ -1,3 +1,7 @@
 * text=auto
 
 statsmodels/_version.py export-subst
+
+# Submission archive: development instructions and CI are not runtime inputs.
+AGENTS.md export-ignore
+.github/ export-ignore

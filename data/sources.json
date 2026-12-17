@@ -1,0 +1,37 @@
+{
+  "audit_date": "2026-11-04",
+  "revisions": {
+    "statsmodels/statsmodels": "295b96e65000793aeaf9a95fd7e97e73bace6557",
+    "andersonwinkler/PermCCA": "5046146c4882a68896cac95f92132e62c5628669",
+    "mixOmicsTeam/mixOmics": "54ada5c074a34a3466d2f30c54c54e43753170d3"
+  },
+  "artifacts": [
+    {
+      "url": "https://raw.githubusercontent.com/statsmodels/statsmodels/295b96e65000793aeaf9a95fd7e97e73bace6557/statsmodels/multivariate/cancorr.py",
+      "path": "research/cache/statsmodels/statsmodels/multivariate/cancorr.py",
+      "bytes": 7304,
+      "sha256": "b8c33d3c43c78b6459e811d4850c8a31c1a28dba3f06a090db996a582fb0be99",
+      "rehydrate": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/andersonwinkler/PermCCA/5046146c4882a68896cac95f92132e62c5628669/permcca.m",
+      "path": "research/cache/PermCCA/permcca.m",
+      "bytes": 7023,
+      "sha256": "61902bc80dcc0e30a28301db251a721f2a4475ff0c8c8ae917aa55501a77ad60",
+      "rehydrate": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mixOmicsTeam/mixOmics/54ada5c074a34a3466d2f30c54c54e43753170d3/data/breast.TCGA.rda",
+      "path": "data/raw/breast.TCGA.rda",
+      "bytes": 734724,
+      "sha256": "0812db063ceee018470b59249a27289e8231909b9ec858c9b3e8fc9ead67af48",
+      "rehydrate": true
+    }
+  ],
+  "additional_audit_date": "2026-12-16",
+  "nutrimouse": {
+    "source": "CCA 1.2.2 R package, dataset nutrimouse",
+    "url": "https://cran.r-project.org/package=CCA",
+    "preparation": "benchmarks/download_data.py exports gene and lipid matrices using R"
+  }
+}

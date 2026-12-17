@@ -122,3 +122,13 @@ test-data.xml
 
 # coverage report artefacts
 coverage.json
+
+# Industrial-track experiment outputs
+.venv/
+.r-library/
+reports/
+data/raw/
+research/cache/
+.ruff_cache/
+.Rhistory
+.RData

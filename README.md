@@ -1,183 +1,241 @@
-![Statsmodels logo](docs/source/images/statsmodels-logo-v2-horizontal.svg)
+# Ridge CCA and canonical rank permutation tests in statsmodels
 
-[![PyPI
-Version](https://img.shields.io/pypi/v/statsmodels.svg)](https://pypi.org/project/statsmodels/)
-[![Conda
-Version](https://anaconda.org/conda-forge/statsmodels/badges/version.svg)](https://anaconda.org/conda-forge/statsmodels/)
-[![License](https://img.shields.io/pypi/l/statsmodels.svg)](https://github.com/statsmodels/statsmodels/blob/main/LICENSE.txt)
-[![Azure CI Build
-Status](https://dev.azure.com/statsmodels/statsmodels-testing/_apis/build/status/statsmodels.statsmodels?branchName=main)](https://dev.azure.com/statsmodels/statsmodels-testing/_build/latest?definitionId=1&branchName=main)
-[![Codecov
-Coverage](https://codecov.io/gh/statsmodels/statsmodels/branch/main/graph/badge.svg)](https://codecov.io/gh/statsmodels/statsmodels)
-[![PyPI - Downloads](https://img.shields.io/pypi/dm/statsmodels?label=PyPI%20Downloads)](https://pypi.org/project/statsmodels/)
-[![Conda
-downloads](https://img.shields.io/conda/dn/conda-forge/statsmodels.svg?label=Conda%20downloads)](https://anaconda.org/conda-forge/statsmodels/)
+Industrial-track code submission by David Khachikov, Iaroslav Shcheniaev and
+Ilia Naryzhnyi (Innopolis University).
 
-# About statsmodels
+This branch contains the installable statsmodels source with our additions:
 
-statsmodels is a Python package that provides a complement to scipy for
-statistical computations including descriptive statistics and estimation
-and inference for statistical models.
+- Ridge estimation in `CanCorr`, including wide and collinear data.
+- Training-fold-only K-fold selection with `select_cancorr_penalty`.
+- Ordered canonical rank permutation tests for ordinary CCA.
+- Numerical reference tests, public-data examples, synthetic experiments,
+  baseline comparisons, timing measurements, CSV tables and figures.
 
-# Documentation
+The implementation is in `statsmodels/multivariate/cancorr.py`. It is unchanged
+from the PR-ready `main` snapshot `ef2c3abea`. The additional directories
+`benchmarks/`, `research/` and `submission_tests/` provide experiment reproduction;
+`research/` contains only the original PermCCA comparison and calibration scripts.
 
-The documentation for the latest release is at
+## 1. Install
 
-<https://www.statsmodels.org/stable/>
+Use **CPython 3.13** for the pinned experiment environment. A C compiler and Python
+development headers are required to build statsmodels. On Ubuntu/Debian:
 
-The documentation for the development version is at
-
-<https://www.statsmodels.org/dev/>
-
-Recent improvements are highlighted in the release notes
-
-<https://www.statsmodels.org/stable/release/>
-
-Backups of documentation are available at
-<https://statsmodels.github.io/stable/> and
-<https://statsmodels.github.io/dev/>.
-
-# Main Features
-
-- Linear regression models:
-  - Ordinary least squares
-  - Generalized least squares
-  - Weighted least squares
-  - Least squares with autoregressive errors
-  - Quantile regression
-  - Recursive least squares
-- Mixed Linear Model with mixed effects and variance components
-- GLM: Generalized linear models with support for all of the
-  one-parameter exponential family distributions
-- Bayesian Mixed GLM for Binomial and Poisson
-- GEE: Generalized Estimating Equations for one-way clustered or
-  longitudinal data
-- Discrete models:
-  - Logit and Probit
-  - Multinomial logit (MNLogit)
-  - Poisson and Generalized Poisson regression
-  - Negative Binomial regression
-  - Zero-Inflated Count models
-- RLM: Robust linear models with support for several M-estimators.
-- Time Series Analysis: models for time series analysis
-  - Complete StateSpace modeling framework
-    - Seasonal ARIMA and ARIMAX models
-    - VARMA and VARMAX models
-    - Dynamic Factor models
-    - Unobserved Component models
-  - Markov switching models (MSAR), also known as Hidden Markov Models
-    (HMM)
-  - Univariate time series analysis: AR, ARIMA
-  - Vector autoregressive models, VAR and structural VAR
-  - Vector error correction model, VECM
-  - exponential smoothing, Holt-Winters
-  - Hypothesis tests for time series: unit root, cointegration and
-    others
-  - Descriptive statistics and process models for time series analysis
-- Survival analysis:
-  - Proportional hazards regression (Cox models)
-  - Survivor function estimation (Kaplan-Meier)
-  - Cumulative incidence function estimation
-- Multivariate:
-  - Principal Component Analysis with missing data
-  - Factor Analysis with rotation
-  - MANOVA
-  - Canonical Correlation
-- Nonparametric statistics: Univariate and multivariate kernel density
-  estimators
-- Datasets: Datasets used for examples and in testing
-- Statistics: a wide range of statistical tests
-  - diagnostics and specification tests
-  - goodness-of-fit and normality tests
-  - functions for multiple testing
-  - various additional statistical tests
-- Imputation with MICE, regression on order statistic and Gaussian
-  imputation
-- Mediation analysis
-- Graphics includes plot functions for visual analysis of data and model
-  results
-- I/O
-  - Tools for reading Stata .dta files, but pandas has a more recent
-    version
-  - Table output to ascii, latex, and html
-- Miscellaneous models
-- Sandbox: statsmodels contains a sandbox folder with code in various
-  stages of development and testing which is not considered \"production
-  ready\". This covers among others
-  - Generalized method of moments (GMM) estimators
-  - Kernel regression
-  - Various extensions to scipy.stats.distributions
-  - Panel data models
-  - Information theoretic measures
-
-# How to get it
-
-The main branch on GitHub is the most up to date code
-
-<https://www.github.com/statsmodels/statsmodels>
-
-Source download of release tags are available on GitHub
-
-<https://github.com/statsmodels/statsmodels/tags>
-
-Binaries and source distributions are available from PyPi
-
-<https://pypi.org/project/statsmodels/>
-
-Binaries can be installed in Anaconda
-
-conda install statsmodels
-
-# Getting the latest code
-
-## Installing the most recent nightly wheel
-
-The most recent nightly wheel can be installed using pip.
-
-``` bash
-python -m pip install -i https://pypi.anaconda.org/scientific-python-nightly-wheels/simple statsmodels --upgrade --use-deprecated=legacy-resolver
+```sh
+sudo apt-get install build-essential python3-dev r-base r-base-dev gfortran octave \
+  libcurl4-openssl-dev libssl-dev libxml2-dev
 ```
 
-## Installing from sources
+R is used to read the public data and run the independent R baselines. GNU Octave
+runs the original PermCCA reference in the full inference experiment. Neither is
+a dependency of the Python estimator itself.
 
-See the installation guide, which lists the dependencies and describes how
-to build statsmodels and install the dependencies for its development
+From the extracted directory, create and activate a virtual environment:
 
-<https://www.statsmodels.org/devel/install.html>
+```sh
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+export SETUPTOOLS_SCM_PRETEND_VERSION=0.16.0.dev0+submission
+python -m pip install --no-build-isolation -e . -Ccompile-args=-j2
+Rscript benchmarks/install_r_dependencies.R
+```
 
-# Contributing
+The version environment variable allows installation from an archive without a
+`.git` directory. Set it again when running the editable installation in a new shell. It identifies this submission snapshot, not an upstream release.
+The Python package is installed from this directory; installing `statsmodels`
+from PyPI alone would not install these methods. On Windows activate with
+`.venv\Scripts\activate` and set the version variable using PowerShell
+`$env:SETUPTOOLS_SCM_PRETEND_VERSION="0.16.0.dev0+submission"`.
 
-Contributions in any form are welcome, including:
+Run all commands below from this same directory, with the environment active.
+For repeatable numerical experiments and comparable timings, use one BLAS thread:
 
-- Documentation improvements
-- Additional tests
-- New features to existing models
-- New models
+```sh
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+```
 
-<https://www.statsmodels.org/stable/dev/test_notes>
+## 2. Run the automated tests
 
-for instructions on installing statsmodels in *editable* mode.
+```sh
+python -m pytest -q statsmodels/multivariate/tests/test_cancorr.py \
+  statsmodels/multivariate/tests/test_cancorr_ridge.py \
+  statsmodels/multivariate/tests/test_cancorr_cv.py \
+  statsmodels/multivariate/tests/test_cancorr_permutation.py submission_tests
+```
 
-# License
+These tests check numerical agreement with committed R fixtures, zero-penalty
+compatibility, regularized covariance constraints, fold-local preprocessing,
+permutation references, synthetic population roots and result exports. The small
+reference CSV files under `statsmodels/multivariate/tests/results/` are unit-test
+fixtures, not generated benchmark results. Unit tests require no data download,
+R process or Octave process.
 
-Modified BSD (3-clause)
+## 3. Download the experiment inputs
 
-# Discussion and Development
+```sh
+python -m benchmarks.download_data
+```
 
-Development discussion takes place in the issue tracker
+This verifies SHA-256 checksums in `data/sources.json`, downloads the pinned TCGA
+object and the two independent reference implementations, and exports Nutrimouse
+from R CCA 1.2.2. No Git history or second statsmodels checkout is required.
+Downloaded data and reference caches are ignored by Git and excluded from the
+submission. Public sources:
 
-<https://github.com/statsmodels/statsmodels/issues>
+- [Nutrimouse, R CCA package](https://cran.r-project.org/package=CCA): 40 mice,
+  120 gene features and 21 lipid features.
+- [Paired TCGA breast data, mixOmics](https://github.com/mixOmicsTeam/mixOmics/blob/54ada5c074a34a3466d2f30c54c54e43753170d3/data/breast.TCGA.rda):
+  150 training and 70 test subjects, with 200 mRNA and 184 miRNA features.
+- [Original PermCCA](https://github.com/andersonwinkler/PermCCA/tree/5046146c4882a68896cac95f92132e62c5628669):
+  the reference implementation used in the validation scripts.
 
-and in pull requests. Questions about using statsmodels can be asked on
-Stack Overflow with the `statsmodels` tag, and the mailing list
+Downloads require internet access; reruns verify cached files. The TCGA assays
+are the published normalized and filtered subset; upstream preprocessing is
+inherited. Subtype labels are not used.
 
-<https://groups.google.com/g/pystatsmodels>
+## 4. Run the worked real-data example
 
-is also available for general discussion. We are very interested in
-feedback about usability and suggestions for improvements.
+```sh
+python -m benchmarks.worked_example
+```
 
-# Bug Reports
+This selects penalties by five-fold CV on TCGA's 150 training subjects, fits the
+ridge projections, and evaluates the untouched 70 test subjects. It then fits
+ordinary CCA to the frozen three-dimensional test projections and runs 9,999
+permutations. The hypotheses concern rank within the projected spaces, not the
+significance of individual ridge score pairs.
 
-Bug reports can be submitted to the issue tracker at
+The console prints the selected penalties, correlations and test summary.
+`reports/worked_example/tcga.csv` contains the results. The recorded experiment
+selected `(1, 1)` and obtained test pair correlations approximately
+`0.9503, 0.6811, 0.8812`. Their order follows the training ridge objective.
 
-<https://github.com/statsmodels/statsmodels/issues>
+The original runnable notebooks are also included:
+`examples/notebooks/ridge_cancorr.ipynb` and
+`examples/notebooks/cancorr_permutation.ipynb`.
+
+## 5. Reproduce the estimation results, tables and figures
+
+```sh
+python -m benchmarks.run_experiments
+```
+
+This runs all baselines: original CanCorr, our ridge with CV and fixed `(1, 1)`,
+scikit-learn CCA and PLSCanonical, CCA-Zoo RidgeCCA, R CCA::cc/rcc and R PMA::CCA.
+All tuned ridge implementations use the same folds and mapped penalty grid;
+PMA solves a different sparse objective with its own grid.
+
+Settings are in `benchmarks/proposal.json`:
+
+- `(n,p,q) = (500,20,20), (50,100,100), (200,500,200)`; `n` is subjects and
+  `p,q` are the feature counts of the paired views.
+- No population association, one correlation `0.8`, or two `0.8, 0.5`.
+- Five independent synthetic datasets per case; population covariance evaluates
+  the learned projections without a separate synthetic test sample.
+- Five outer and five inner folds for real data. Nutrimouse has no separate
+  holdout. TCGA retains its published 70-subject test split outside all tuning.
+- The penalty grid is `{0.001, 0.01, 0.1, 1, 10}` in each view.
+
+Outputs are generated automatically in `reports/implementation/`, including:
+
+| Output | Meaning |
+| --- | --- |
+| `synthetic_summary.csv`, `synthetic_correlations.png` | Population recovery, mean and sample SD over datasets |
+| `real_summary.csv`, `real_correlations.png` | Outer-test correlations, mean and sample SD over folds |
+| `real_holdout.csv` | Single published TCGA holdout; no across-split SD |
+| `correctness.csv` | Root, score-correlation and subspace agreement with R |
+| `runtime.csv` | Fit and penalty-selection/refit timings |
+| `penalty_grid.csv`, `penalty_choices.csv` | Every candidate score and the selected penalties |
+| `penalty_cv_real.png` | Fold-specific real-data tuning surfaces |
+| `proposal_results.json` | Detailed results, settings, seeds, splits and source hashes |
+
+Use `python -m benchmarks.run_experiments --resume` after interruption. Checkpoints
+are reused only when settings and source hashes match. To regenerate CSV tables
+and plots from a completed JSON without refitting:
+
+```sh
+python -m benchmarks.export_results
+```
+
+For a short installation check, `python -m benchmarks.run_experiments --smoke`
+runs one small synthetic case with all baselines and writes a separate
+`smoke_results.json`; it is not the full experiment.
+
+## 6. Reproduce inference validation and real-data significance
+
+```sh
+python -m benchmarks.inference --workers 6
+python -m benchmarks.real_inference
+```
+
+The first command uses `benchmarks/inference.json`: 500 independent repetitions,
+499 permutations, independent training/inference halves, full-null and partial-null
+cases, and power curves. Its original PermCCA comparisons require Octave. A separate integration check is
+`python -m pytest -q research/test_permcca_reference.py` after downloading the inputs.
+Outputs are in `reports/inference/`: `inference_summary.csv`,
+`inference_fwer.csv`, `inference_controls.csv`, `permcca_summary.csv`, `power.png`
+and `test_comparison.png`. This is the longest experiment; reduce `--workers`
+if needed and use `--resume` after interruption.
+
+The second command reuses the saved real-data splits and selected penalties from
+Section 5, verifies the fitted score correlations, and generates
+`reports/real_inference/real_inference_summary.csv` and `real_inference.png`.
+It does not retune on inference data. Ordered adjustment is applied within each
+fold; Nutrimouse folds are then combined with a Bonferroni minimum.
+
+The separate small-sample/permutation-count diagnostic is:
+
+```sh
+python -m research.check_permutation_size --workers 6
+```
+
+It writes `reports/permutation_diagnostics/summary.csv` and diagnostic figures.
+These are stress tests, including `n=8`, rather than the proposal's estimation
+regimes. Seeds are fixed independently of worker scheduling. Numerical results
+are repeatable in the pinned environment; timing values and final floating-point
+bits can differ across hardware and numerical libraries.
+
+## Interpretation and limitations
+
+Positive ridge penalties support `p>n` estimation; the ordinary permutation test
+requires full-rank inference views and more inference subjects than their combined
+number of variables. Apply ridge projections to independent inference rows and
+fit ordinary CCA to those scores, as in the worked example. Training or CV rows
+cannot also serve as independent inference rows.
+
+For ordered roots the null in row `k` is `rho_k = ... = rho_m = 0`, allowing
+preceding correlations to be nonzero. Later-root tests have no general
+finite-sample level guarantee here. An extreme `n=8` case has inflated false
+positives in both this implementation and original PermCCA; more permutations
+do not correct it. Nutrimouse's inference folds are also very small. Clustered
+rows, repeated measures and nuisance adjustment are outside this implementation.
+
+CV adapts penalties but does not uniformly improve on fixed ridge. Reported
+`mean ± SD` is sample spread, not a confidence interval; outer training folds
+overlap. Inference rejection-rate intervals are exact binomial 95% intervals.
+Training Pearson correlations, penalized roots, held-out pair correlations and
+projected ordinary-CCA roots describe different quantities.
+
+For API documentation and algorithm details, see `docs/source/multivariate.rst`
+and the docstrings in `statsmodels/multivariate/cancorr.py`. Upstream statsmodels
+is distributed under the BSD license in `LICENSE.txt`; third-party reference
+notices are in `LICENSES/`. No generated benchmark results, raw datasets,
+virtual environments, caches or model binaries should be included when archiving
+this branch. Small committed statistical test fixtures must be retained.
+
+## Preparing the submission archive
+
+Archive the committed branch, so downloaded files and generated results are not
+included. Replace `TeamName` with the actual team name:
+
+```sh
+git archive --format=zip --prefix=TeamName_Code/ \
+  --output=../TeamName_Code.zip submission/industrial-track
+```
+
+This exports source, requirements, documentation and tests. It excludes Git
+metadata, agent instructions, CI configuration, downloaded data and caches.
