@@ -16,6 +16,35 @@ from the PR-ready `main` snapshot `ef2c3abea`. The additional directories
 `benchmarks/`, `research/` and `submission_tests/` provide experiment reproduction;
 `research/` contains only the original PermCCA comparison and calibration scripts.
 
+## Docker
+
+The image installs Python 3.13, the local statsmodels package, R baselines and
+Octave from scratch. Local datasets, environments and results are excluded from
+the build context.
+
+```sh
+docker build -t statsmodels-cca .
+docker run --rm statsmodels-cca
+```
+
+The default command runs the unit tests. To reproduce estimation and real-data
+significance, retain the container until its generated results have been copied:
+
+```sh
+docker run --name cca-results statsmodels-cca sh -ec '
+  python -m benchmarks.download_data
+  python -m benchmarks.worked_example
+  python -m benchmarks.run_experiments
+  python -m benchmarks.real_inference
+'
+docker cp cca-results:/app/reports ./
+docker rm cca-results
+```
+
+The full estimation command includes synthetic data, Nutrimouse and TCGA. The
+separate power/calibration commands are in Section 6 and can also be run inside
+the image. The manual installation steps below are an alternative to Docker.
+
 ## 1. Install
 
 Use **CPython 3.13** for the pinned experiment environment. A C compiler and Python

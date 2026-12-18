@@ -3,9 +3,13 @@
 lib <- ".r-library"
 dir.create(lib, showWarnings=FALSE)
 .libPaths(c(normalizePath(lib), .libPaths()))
-repo <- "https://cloud.r-project.org"
+repo <- Sys.getenv("CRAN_REPO", "https://cran.r-project.org")
 wanted <- c(CCA="1.2.2", PMA="1.2-4", jsonlite="2.0.0")
 available <- available.packages(repos=repo)
+if (!nrow(available)) {
+    stop("Cannot read CRAN package index from ", repo,
+         "; check network access or set CRAN_REPO to another mirror")
+}
 for (name in names(wanted)) {
     if (requireNamespace(name, quietly=TRUE) &&
         packageVersion(name) == package_version(wanted[[name]])) next
